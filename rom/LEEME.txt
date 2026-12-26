@@ -1,0 +1,6 @@
+Pon aquí tus archivos antes de compilar:
+
+  xmvsf.zip   (X-Men vs. Street Fighter, Europe 961004)
+  xmvsf.key   (su clave)
+
+Git los ignora: nunca se suben.

@@ -1,0 +1,45 @@
+# Compila las tres versiones sin ROMs (no contienen nada del juego). Se lanza a mano: Actions > Compilar > Run workflow.
+name: Compilar
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: sh mac/build_mac.sh --sin-rom --universal
+      - uses: actions/upload-artifact@v7
+        with:
+          name: XvSF-Mac
+          path: build/mac/*.zip
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - run: git config --global core.autocrlf input
+        shell: bash
+      - uses: actions/checkout@v6
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+      - run: bash pc/build_windows.sh --sin-rom
+      - uses: actions/upload-artifact@v7
+        with:
+          name: XvSF-Windows
+          path: build/pc/*.zip
+          if-no-files-found: error
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - run: sh linux/build_linux.sh --paquetes --sin-rom
+      - uses: actions/upload-artifact@v7
+        with:
+          name: XvSF-Linux
+          path: build/linux/*.tar.gz
+          if-no-files-found: error

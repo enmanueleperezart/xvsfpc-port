@@ -1,0 +1,8 @@
+X-Men vs Street Fighter para Linux
+
+1. Abre «X-Men vs Street Fighter». Si tu escritorio no lo abre con doble clic, desde una terminal: ./"X-Men vs Street Fighter"
+2. La primera vez pide tu copia de la ROM: xmvsf.zip y xmvsf.key. La guarda y no la vuelve a pedir.
+   Si no aparece la ventana para elegir archivos, instala «zenity», o crea aquí una carpeta llamada rom y ponla dentro.
+3. Para tenerlo en el menú de aplicaciones: sh acceso-directo.sh  (con --quitar, lo saca)
+
+Este programa no incluye el juego. Los ajustes y las partidas se guardan en ~/.local/share/X-Men vs Street Fighter PC/

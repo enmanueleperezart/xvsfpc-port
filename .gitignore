@@ -1,0 +1,10 @@
+# Nada del juego se sube nunca: ni las ROMs, ni la clave, ni el código traducido de ellas
+/rom/*
+!/rom/LEEME.txt
+*.key
+/build/
+/src/build/
+/src/work/
+/src/rom/
+.DS_Store
+__pycache__/
