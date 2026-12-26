@@ -1,10 +1,32 @@
 # Compila las tres versiones sin ROMs (no contienen nada del juego). Se lanza a mano: Actions > Compilar > Run workflow.
+# Con un número de versión, además las publica en Releases; sin él, solo quedan como descargas de esa página.
 name: Compilar
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versión para publicar en Releases, como 1.0.0 (vacío: solo compilar)"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
+  comprobar:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - name: La versión está bien escrita y no existe ya
+        run: |
+          [ -n "$VERSION" ] || exit 0
+          echo "$VERSION" | grep -qE '^[0-9]+(\.[0-9]+){1,2}$' || { echo "::error::Escribe la versión solo con números y puntos, como 1.0.0"; exit 1; }
+          if gh release view "v$VERSION" >/dev/null 2>&1; then echo "::error::La versión $VERSION ya está publicada: usa otro número"; exit 1; fi
   mac:
+    needs: comprobar
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v6
@@ -15,6 +37,7 @@ jobs:
           path: build/mac/*.zip
           if-no-files-found: error
   windows:
+    needs: comprobar
     runs-on: windows-latest
     defaults:
       run:
@@ -34,6 +57,7 @@ jobs:
           path: build/pc/*.zip
           if-no-files-found: error
   linux:
+    needs: comprobar
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -43,3 +67,24 @@ jobs:
           name: XvSF-Linux
           path: build/linux/*.tar.gz
           if-no-files-found: error
+  publicar:
+    if: inputs.version != ''
+    needs: [mac, windows, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          path: descargas
+      - name: Publicar en Releases
+        run: |
+          mkdir publicar
+          mv descargas/XvSF-Mac/*.zip "publicar/XvSF-$VERSION-Mac.zip"
+          mv descargas/XvSF-Windows/*.zip "publicar/XvSF-$VERSION-Windows.zip"
+          mv descargas/XvSF-Linux/*.tar.gz "publicar/XvSF-$VERSION-Linux.tar.gz"
+          gh release create "v$VERSION" publicar/* --target "$GITHUB_SHA" --title "X-Men vs. Street Fighter $VERSION" --notes-file .github/release.md
