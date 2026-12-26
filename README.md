@@ -158,7 +158,7 @@ Ese trabajo se apoya a su vez en:
   **stb** (Sean Barrett), **dr_libs** (David Reid), **minih264/minimp4** (Lieff) y el resto de
   [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-**Esta versión**: enmanueleperezart (idea, diseño y pruebas), con código escrito con ayuda de Claude (Anthropic).
+**Esta versión**: enmanueleperezart (idea, diseño y pruebas), con código escrito con ayuda de [Claude](https://claude.ai), de Anthropic.
 [CAMBIOS.md](CAMBIOS.md) detalla lo que se ha modificado.
 
 **El juego original** es de Capcom, con personajes de Marvel.
