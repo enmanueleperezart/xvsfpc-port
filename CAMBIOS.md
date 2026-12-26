@@ -59,3 +59,5 @@ La versión es `2.7.0-xvsfpc.1` para que el juego en línea de cps2recomp nunca 
 - **Ventana** — el título es solo el nombre del juego (`game.cfg`).
 
 **25 de diciembre de 2026, noche** — GitHub publica las versiones en Releases (`.github/workflows/compilar.yml`, `.github/release.md`).
+
+**26 de diciembre de 2026** — compila otra vez en Windows: dos nombres de `video/see_through.h` son palabras reservadas de sus cabeceras.

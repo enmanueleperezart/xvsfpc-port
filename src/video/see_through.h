@@ -130,9 +130,9 @@ public:
                 int best = 1000;
                 for (int sy = y < 4 ? 0 : y - 4; sy < size && sy <= y + 4; sy++) {
                     for (int sx = x < 4 ? 0 : x - 4; sx < size && sx <= x + 4; sx++) {
-                        const int far = (sx - x) * (sx - x) + (sy - y) * (sy - y);
-                        if (((opaque[sy] >> sx) & 1) && far < best) {
-                            best = far;
+                        const int apart = (sx - x) * (sx - x) + (sy - y) * (sy - y);
+                        if (((opaque[sy] >> sx) & 1) && apart < best) {
+                            best = apart;
                             tile.pens[y][x] = tile.pens[sy][sx];
                         }
                     }
@@ -490,12 +490,12 @@ private:
             }
         } else {
             // (the dots at its edges: as the mesh has them, with what is round them)
-            uint32_t near[32];
+            uint32_t inner[32];
             for (int y = 0; y < size; y++) {
-                near[y] = same[y] & ((same[y] << 1) | 1u) & ((same[y] >> 1) | (1u << (size - 1)));
+                inner[y] = same[y] & ((same[y] << 1) | 1u) & ((same[y] >> 1) | (1u << (size - 1)));
             }
             for (int y = 0; y < size; y++) {
-                mesh[y] |= opaque[y] & near[y] & (y ? near[y - 1] : all) & (y + 1 < size ? near[y + 1] : all);
+                mesh[y] |= opaque[y] & inner[y] & (y ? inner[y - 1] : all) & (y + 1 < size ? inner[y + 1] : all);
                 if (lone) {
                     mesh[y] |= opaque[y];
                 }
