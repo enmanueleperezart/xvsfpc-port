@@ -62,6 +62,12 @@ void DescribeEngine() {
     e.panel[1] = kPanel[1];
     e.characterNames.assign(std::begin(kCharacterNames), std::end(kCharacterNames));
     e.stageNames.assign(std::begin(kStageNames), std::end(kStageNames));
+    // (the model viewer: the players' characters; not Apocalypse, the computer's alone, who is in pieces by himself)
+    for (int n = 0; n < kCharacters; n++) {
+        if (n != kApocalypseNumber) {
+            e.viewerOrder.push_back(n);
+        }
+    }
     e.cameraRecord = CameraRecord;
     e.wideStages = kWideStages;
     e.wideStageCount = static_cast<int>(std::size(kWideStages));
@@ -80,7 +86,7 @@ void DescribeEngine() {
     e.clock = kRoundClock;
     e.playing = [] { return Ram8(kPlaying) != 0; };
     e.inFight = [] { return Ram8(kPlaying) != 0 && Ram16(kGameStep) == kGameMatch && Ram8(kFight) != 0; };
-    e.notTheStage = NotTheStage;
+    e.notTheStage = [](uint32_t tile, uint16_t attributes) { return NotTheStage(tile, attributes) && !IsLairPiece(tile, attributes); };
     e.thePanel = ThePanel;
     e.player1Set = kPlayer1Set;
     e.player2Set = kPlayer2Set;

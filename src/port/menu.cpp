@@ -46,7 +46,11 @@ namespace {
         }
         for (const char *one : {"socd", "slowdown", "hidden_characters", "skip_intro", "keyboard_only", "right_stick_click", "export_svg", "window_size",
                                 "display_borderless", "display_drawn", "video_size", "video_replay", "scene_clip_length",
-                                "model_export_size", "training_mode"}) {
+                                "model_export_size", "training_mode",
+                                // (the animations: many of the lists' entries are not whole ones)
+                                "model_animation", "model_all", "model_repeat", "colours_animation",
+                                // (and the size: the colour editor shows the character at its own)
+                                "model_size"}) {
             if (name == one) {
                 return false;
             }

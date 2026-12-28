@@ -116,7 +116,8 @@ void BeforeFrame(Machine &machine);
 void EditorBeforeFrame(Machine &machine);
 // after the frame, with the viewer's picture made: the panel over its right
 void EditorFrame(Machine &machine);
-// how far left of where the viewer would put the character it is drawn, so that the panel does not cover it
+// how far left of where the viewer would put the character it is drawn, so that the panel does not cover it (less than
+// 0: to the right, the panel being at the left, and the character is turned to face it)
 int EditorShift();
 // the editor's own "Animation" choice, used in place of the viewer's while it is on (nullptr: the editor is off)
 const char *EditorAnimation();

@@ -60,10 +60,14 @@ namespace {
     constexpr int kPanelWidth = 140, kShift = 72;  // the panel's width, and how far left the character goes
 
     // The panel as the console menus have it (runtime/console.h), when they are on: the game's own letters and sounds,
-    // the rows in an order of their own, and a button does what the row says
+    // the rows in an order of their own, and a button does what the row says; it is at the left, and the character stands at
+    // the right and faces it
     constexpr int kConsoleWidth = 156, kConsoleShift = 78;
     constexpr int kConsoleRows[] = {kRowCharacter, kRowSet, kRowLine, kRowColour, kRowRed, kRowGreen, kRowBlue,
-                                    kRowAnimation, kRowBackground, kRowSize, kRowDefault, kRowSave, kRowLoad};
+                                    kRowBackground, kRowDefault, kRowSave, kRowLoad};
+    // (no row for the size: the character is at its own, as the game shows it)
+    // (no row for the animation: the character stands in the game's idle. The games' lists have many entries that are not
+    // whole animations, and show the character in pieces or stop the stage)
     bool ConsoleStyle() {
         const ConsoleGame *console = TheGame().console;
         return console && console->graphics && FeatureOn("console_menu");
@@ -375,7 +379,7 @@ namespace {
         }
         return text;
     }
-    // The console panel: the title over the picture, the rows at its right, what the buttons do under it
+    // The console panel: the title over the picture, the rows at its left, what the buttons do under it
     void DrawConsole(Machine &machine, int width, int height) {
         namespace l = letters;
         ConsoleGame &console = *TheGame().console;
@@ -384,7 +388,7 @@ namespace {
         const std::vector<uint8_t> &graphics = *TheGame().console->graphics;
         const l::Canvas canvas{machine.Picture(), width, height, 0};
         constexpr int kTop = 27, kStep = 11, kLetter = 8;
-        const int bottom = height - 21, left = width - kConsoleWidth, x = left + 6, right = width - 6, middle = (x + right) / 2;
+        const int bottom = height - 21, left = 0, x = left + 6, right = left + kConsoleWidth - 6, middle = (x + right) / 2;
         canvas.Dim(0, 0, width, kTop, 30);
         canvas.Dim(left, kTop, kConsoleWidth, bottom - kTop, 30);
         canvas.Dim(0, bottom, width, height - bottom, 30);
@@ -459,14 +463,7 @@ namespace {
                 }
                 break;
             }
-            case kRowAnimation: {
-                const int choice = FeatureValue(kAnimation);
-                const auto &names = AnimationNames();
-                pair("MOTION", choice <= 0 || choice >= static_cast<int>(names.size()) ? "Standing" : names[static_cast<size_t>(choice)]);
-                break;
-            }
-            case kRowBackground: pair("STAGE", ChoiceName(kBackgroundChoice, TheDescription().backgrounds)); break;
-            case kRowSize: pair("SIZE", ChoiceName(kSizeChoice, {})); y += 2; break;
+            case kRowBackground: pair("STAGE", ChoiceName(kBackgroundChoice, TheDescription().backgrounds)); y += 5; break;
             case kRowRandom: centre(middle, y, "RANDOM", ink); break;
             case kRowDefault: centre(middle, y, "DEFAULT", ink); break;
             case kRowSave: centre(middle, y, "SAVE", ink); break;
@@ -608,6 +605,10 @@ namespace {
         if (!FeatureOn("custom_colours")) {
             SetFeature("custom_colours", true);
         }
+        if (ConsoleStyle()) {
+            SetFeatureValue(kAnimation, 0); // (it has no rows for these)
+            SetFeatureValue(kSizeChoice, 0);
+        }
         g.on = true;
         TheDescription().startViewer(machine);
     }
@@ -682,7 +683,7 @@ const char *EditorAnimation() {
     return g.on ? kAnimation : nullptr;
 }
 int EditorShift() {
-    return !g.on ? 0 : ConsoleStyle() ? kConsoleShift : kShift;
+    return !g.on ? 0 : ConsoleStyle() ? -kConsoleShift : kShift;
 }
 void EndEditor() {
     End();
@@ -752,7 +753,11 @@ void EditorBeforeFrame(Machine &machine) {
     g.deleteFor = std::max(g.deleteFor - 1, 0);
     // (a first press counts only while the Random row stays chosen)
     g.randomFor = g.row == kRowRandom ? std::max(g.randomFor - 1, 0) : 0;
-    // The animation that shows the line chosen (the game may take a moment to find out: asked each frame)
+    // The animation that shows the line chosen (the game may take a moment to find out: asked each frame; not in the
+    // console menus' editor, where the character only stands)
+    if (ConsoleStyle()) {
+        g.lineWanted = -1;
+    }
     if (g.lineWanted >= 0) {
         const int animation = TheDescription().animationForLine ? TheDescription().animationForLine(machine, g.lineWanted) : -1;
         if (animation >= 0) {

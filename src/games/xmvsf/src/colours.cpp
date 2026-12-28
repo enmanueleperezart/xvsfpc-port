@@ -58,7 +58,7 @@ namespace {
 void RegisterColours() {
     colours::Description d;
     for (int n = 0; n < kCharacters; n++) {
-        if (Ex() && n == kApocalypseNumber) { // (he has no more than the board's two there: HP and HK are those again)
+        if (n == kApocalypseNumber) { // (the computer's alone: nobody's to choose, nor to colour)
             continue;
         }
         // (the names the game has in Japan, for files called by them: M. Bison is Vega there, Charlie is Nash)
@@ -95,8 +95,6 @@ void RegisterColours() {
                          "# colour of a line is never seen. A colour is #RRGGBB or #RGB, rounded to the board's 16 levels of\n"
                          "# each; - keeps the game's. Sets and lines that are left out keep the game's colours.\n";
     }
-    // (Apocalypse is the computer's alone, with one set: where his second would be are colours of something else)
-    d.setsOf = [](int number) { return number == kApocalypseNumber ? 1 : static_cast<int>(colours::TheDescription().setNames.size()); };
     d.showSet = ShowSet;
     d.startViewer = marvel::StartModelViewer;
     d.viewerOn = marvel::ModelViewer;

@@ -420,6 +420,7 @@ namespace {
         const bool large = size > 8;
         const int fromX = g.anchorX, fromY = g.anchorY - (large ? g_d.largeLift : 0);
         const int toX = (large || g_d.centred ? width / 2 : g.anchorX) - Shift(), toY = large ? height / 2 : g.anchorY;
+        const bool turned = Shift() < 0; // (moved to the right of the colour editor's panel: it faces left, to it)
         auto back = [size](int to, int about, int from) { // (rounded down, for places left of or above `about` too)
             const int quarters = (to - about) * 4 + 2;
             return from + (quarters >= 0 ? quarters / size : -((-quarters + size - 1) / size));
@@ -430,7 +431,7 @@ namespace {
                 continue;
             }
             for (int x = 0; x < width; x++) {
-                const int sourceX = back(x, toX, fromX);
+                const int sourceX = turned ? 2 * fromX - back(x, toX, fromX) : back(x, toX, fromX);
                 if (sourceX >= 0 && sourceX < width) {
                     const uint32_t pixel = model[static_cast<size_t>(sourceY) * width + sourceX];
                     if (pixel & 0x80000000u) {

@@ -233,6 +233,27 @@ constexpr unsigned kPlayer1Set = 0x0C, kPlayer2Set = 0x0F, kShadowSet = 0x08;
 inline bool NotTheStage(uint32_t, uint16_t attributes) {
     return (attributes & 0x1F) < 0x1A;
 }
+// The lair's Apocalypse, behind another's fight or the colour editor's character: the scroll screen is his body alone, and
+// his head is objects, which his own fight's player makes. Where they are in it (the picture's place + 64 across, with
+// the scroll screen at kLairAcross; they stay with it), and by which of his colour sets' palettes; the pictures and the
+// colours are the game's (the object list of his fight as he stands)
+struct LairPiece {
+    uint16_t x, y, tile, attributes; // (their set: kLairSet and the line of his colours, 1 his head's, 2 his collar's)
+};
+constexpr int kLairAcross = 0xF840;
+constexpr uint16_t kLairSet = 0x0F; // player 2's, who is not shown while the port puts him there
+inline constexpr LairPiece kLairPieces[] = {
+    {360, 0, 0xE0C5, 0x4430}, {392, 80, 0xE0A0, 0x0230}, {376, 80, 0xE098, 0x0030}, {480, 0, 0xE7A0, 0x2231},
+    {496, 976, 0xE7AB, 0x2231}, {528, 0, 0xE7C3, 0x0231}, {528, 16, 0xE79D, 0x0131}, {464, 16, 0xE7AE, 0x1031},
+    {480, 976, 0xE7BA, 0x0031}, {544, 1008, 0xE7BF, 0x0031}, {560, 16, 0xE7CA, 0x0031}};
+inline bool IsLairPiece(uint32_t tile, uint16_t attributes) {
+    for (const LairPiece &p : kLairPieces) {
+        if (tile == 0x10000u + p.tile && ((attributes ^ p.attributes) & 0x1F) == 0) {
+            return true;
+        }
+    }
+    return false;
+}
 // The panel: its sets and the fighters' faces, and the round's words ("READY" in set 00, "FIGHT!" in 18: tiles
 // 1C000-1D1FF, from the object lists as each was shown)
 inline bool ThePanel(uint32_t tile, uint16_t attributes) {

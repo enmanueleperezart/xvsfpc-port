@@ -5,6 +5,7 @@
 #include "start_button.h"
 #include "console.h"
 #include "alternative.h"
+#include "marvel.h"
 #include "xmvsf.h"
 
 #include "lift.h"
@@ -118,13 +119,50 @@ namespace {
         }
     }
 
+    // The viewer's and the colour editor's lair: Apocalypse with his head (xmvsf.h, kLairPieces)
+    bool g_lairHead = false;
+    int g_lairAcross = 0; // how far the scroll screen is from where the pieces' places are said for
+    void LairHead(Machine &machine) {
+        g_lairHead = marvel::ModelViewer() && Ram8(kStage) == 0 && Ram16(Player(1) + kCharacter) != 2 * kApocalypseNumber;
+        if (!g_lairHead) {
+            return;
+        }
+        g_lairAcross = static_cast<int16_t>(machine.cpsA[8] - kLairAcross); // (the second scroll screen's place across)
+        const uint32_t colours = ProgramLong(kColourTable + kApocalypseNumber * 4);
+        for (uint32_t n = kColoursInPalette; n < kPalettesInSet * kColoursInPalette; n++) {
+            const uint32_t at = colours + n * 2;
+            machine.Write16(kPaletteBuffer + kLairSet * 0x20u + n * 2,
+                            static_cast<uint16_t>(0xF000 | (Program(at)[0] << 8) | Program(at)[1]));
+        }
+    }
+    void AddLairHead(uint16_t *list, int &last) {
+        constexpr int kWords = 0x1000;
+        for (const LairPiece &p : kLairPieces) {
+            const int x = p.x - g_lairAcross;
+            if (last + 8 >= kWords || x < 0 || x >= 0x1000) {
+                continue;
+            }
+            last += 4;
+            list[last] = static_cast<uint16_t>(0xC000 | x);
+            list[last + 1] = static_cast<uint16_t>(0x2000 | p.y);
+            list[last + 2] = p.tile;
+            list[last + 3] = p.attributes;
+        }
+    }
+
     ConsoleGame g_console;
 } // namespace
 
 void ConsoleBeforeFrame(Machine &machine) {
     const bool on = FeatureOn("console_menu") && !OnlinePlay();
     Words(on);
-    machine.video.objectsTaken = on ? PanelWords : nullptr;
+    LairHead(machine);
+    machine.video.objectsTaken = on ? +[](uint16_t *list, int &last) {
+        PanelWords(list, last);
+        if (g_lairHead) {
+            AddLairHead(list, last);
+        }
+    } : nullptr;
     // (the title that waits for Start: the count of credits is not drawn, nor its other words under the menu)
     static constexpr auto kCount = [](uint32_t tile, uint16_t) { return tile >= kSmall + '0' && tile <= kSmall + '9'; };
     static constexpr auto kAllWords = [](uint32_t tile, uint16_t) { return tile > kSmall && tile < kSmall + 0x80; };
