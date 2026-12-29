@@ -80,6 +80,30 @@ class MeshTiles; // (see_through.h)
         void Describe(const Layers &other, FILE *out) const;
     };
 
+    // A line the game's artists left out, along a row of the picture: from `left` to `right` (the board's own columns), of the
+    // colour `pen` where the picture is of the colour `over` once the scroll screens are drawn, so that what else they show
+    // there stays in front of it, and the objects too (none: line -1)
+    struct EdgeLine {
+        int line = -1, left = 0, right = 0;
+        uint16_t pen = 0, over = 0;
+        uint32_t also[12] = {}; // (and the columns outside those that have it too: a bit each, the first one's the lowest)
+        template <class Through> void Draw(int row, int side, int width, uint16_t *pens, const uint32_t *colours, Through *through) const {
+            if (row != line) {
+                return;
+            }
+            for (int column = 0; column < 384; column++) {
+                const int x = column + side;
+                const bool has = (column >= left && column <= right) || ((also[column / 32] >> (column % 32)) & 1);
+                if (has && x < width && colours[pens[x]] == colours[over]) {
+                    pens[x] = pen;
+                    if (through) {
+                        through->ScreenSolid(x);
+                    }
+                }
+            }
+        }
+    };
+
     // What a game's sources set on the picture (Video's members of the same names, video.h: a wider picture, its
     // screens and objects moved, tiles beyond the board's columns, holes filled, objects hidden or changed, marks, the
     // layers drawn), which the picture drawn from the records follows as video.cpp does
@@ -102,6 +126,7 @@ class MeshTiles; // (see_through.h)
         // (drawn half there: the objects this says so of, and the meshes; Video::seeThrough, Video::SetSmoothMeshes)
         bool (*seeThrough)(uint32_t tile, uint16_t attributes) = nullptr;
         const MeshTiles *meshes = nullptr;
+        EdgeLine edge;
         // (the screens too, or only objects, to be laid over another picture: those stay solid)
         bool SeesThrough() const {
             return (seeThrough || meshes) && (layerMask & 0xE) && !markFront;

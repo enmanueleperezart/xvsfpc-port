@@ -649,6 +649,7 @@ void Video::RenderLineAs(int line, uint32_t *out) {
     if (kWide && wide.fillHoles && wide.side > 0) {
         FillHoles(pens, width);
     }
+    edge.Draw(line, kWide ? wide.side : 0, width, pens, m_palette, through);
     // (the marks of the objects' pixels: the panel's, those in front of the fighters)
     uint8_t marks[kMaxWidth];
     const bool marking = (markObjects && panelObject) || markFront;

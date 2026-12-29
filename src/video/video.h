@@ -93,6 +93,8 @@ public:
     // For a game's own sources: the objects this says so of are drawn half there, what is behind them seen through them
     // (a fighter's shadow, which the board can only draw solid: see_through.h). Not part of a save state.
     bool (*seeThrough)(uint32_t tile, uint16_t attributes) = nullptr;
+    // For a game's own sources: a line the game's artists left out (records.h). Not part of a save state.
+    native_video::EdgeLine edge;
     // ... and what the game draws as a mesh (every other pixel left out) is drawn whole and half there. The graphics are
     // looked through for meshes once, the first time it is switched on.
     void SetSmoothMeshes(bool on);
@@ -122,6 +124,13 @@ public:
     // (the list as it was taken, objectsTaken's change and all)
     const uint16_t *LatchedObjects() const {
         return m_objects;
+    }
+    // The graphics the tiles are drawn from
+    const uint8_t *Graphics() const {
+        return m_src.graphics;
+    }
+    size_t GraphicsSize() const {
+        return m_src.graphicsSize;
     }
     // For a game's own sources that draw with colours the game's buffer has not got (a fourth player's): called with
     // each upload of the palette as the chip takes it, to change. The colours taken are kept in a save state, so what it
@@ -177,6 +186,7 @@ public:
         o.signedCps1X = wide.signedCps1X;
         o.hideObject = hideObject;
         o.seeThrough = seeThrough;
+        o.edge = edge;
         o.meshes = m_smoothMeshes ? m_meshes.get() : nullptr;
         o.objectsTaken = objectsTaken;
         o.markObjects = markObjects;

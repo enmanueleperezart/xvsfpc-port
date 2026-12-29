@@ -578,6 +578,7 @@ void Raster::Line(int line, const Layers &layers, const uint8_t *videoRam, const
     if (options.fillHoles && options.side > 0) {
         FillHoles(pens, width, options.side);
     }
+    options.edge.Draw(rasterLine - kFirstLine, options.side, width, pens, m_colours, through);
     // (the marks of the objects' pixels: the panel's, those in front of the fighters)
     uint8_t marks[kMaxWidth];
     const bool marking = (options.markObjects && options.panelObject) || options.markFront;

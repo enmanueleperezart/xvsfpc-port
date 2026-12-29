@@ -75,6 +75,40 @@ public:
                 m_index[k16][n] = 0;
             }
         }
+        for (const Row &row : ByHand()) {
+            if (row.tile >= m_index[k16].size() || row.y >= 16) {
+                continue;
+            }
+            uint32_t &index = m_index[k16][row.tile];
+            Tile tile;
+            Pens(graphics + static_cast<size_t>(row.tile) * 128, 16, 8, tile);
+            if (!index) {
+                Tile plain = tile;
+                std::fill(&plain.seen[0][0], &plain.seen[0][0] + sizeof(plain.seen), static_cast<uint8_t>(0));
+                plain.lines = false;
+                m_tiles.push_back(plain);
+                index = static_cast<uint32_t>(m_tiles.size());
+            }
+            Tile &done = m_tiles[index - 1];
+            for (int x = 0; x < 16; x++) {
+                const bool half = (row.half >> (15 - x)) & 1, none = (row.none >> (15 - x)) & 1;
+                done.pens[row.y][x] = half ? row.pen : none ? static_cast<uint8_t>(15) : tile.pens[row.y][x];
+                done.seen[row.y][x] = half ? static_cast<uint8_t>(kHalf) : none ? static_cast<uint8_t>(1) : static_cast<uint8_t>(0);
+            }
+        }
+    }
+    // Rows of objects' tiles settled one by one, where what is found is not enough (a band of dots whose edge has loose
+    // ones): the pixels half there, of the colour `pen`, and the ones not there, the left one in bit 15; the row's others
+    // are as the board draws them. A game's sources put them here before the meshes are switched on
+    struct Row {
+        uint32_t tile;
+        uint8_t y;
+        uint16_t half, none;
+        uint8_t pen;
+    };
+    static std::vector<Row> &ByHand() {
+        static std::vector<Row> rows;
+        return rows;
     }
     // Objects' tiles, from the first to the last, drawn as the board draws them whatever is found in them: a game's sources
     // put them here before the meshes are switched on

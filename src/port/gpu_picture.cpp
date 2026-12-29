@@ -349,7 +349,7 @@ bool GpuPicture::Drawable(const NativeVideo::FrameData &frame) {
         return false; // (a CPS-1's holes: not filled on the GPU)
     }
     const auto &o = frame.options;
-    if (o.SeesThrough()) {
+    if (o.SeesThrough() || o.edge.line >= 0) {
         return false; // (what is half there is mixed by the CPU's picture: video/see_through.h)
     }
     // (the marks, for pictures put together from two, and layers left out are the CPU's; and a line with more tiles given

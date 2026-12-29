@@ -153,16 +153,19 @@ namespace {
     ConsoleGame g_console;
 } // namespace
 
+void ClawIntoPanel(uint16_t *list, int &last); // see_through.cpp
+
 void ConsoleBeforeFrame(Machine &machine) {
     const bool on = FeatureOn("console_menu") && !OnlinePlay();
     Words(on);
     LairHead(machine);
-    machine.video.objectsTaken = on ? +[](uint16_t *list, int &last) {
+    machine.video.objectsTaken = !on ? +ClawIntoPanel : +[](uint16_t *list, int &last) {
+        ClawIntoPanel(list, last);
         PanelWords(list, last);
         if (g_lairHead) {
             AddLairHead(list, last);
         }
-    } : nullptr;
+    };
     // (the title that waits for Start: the count of credits is not drawn, nor its other words under the menu)
     static constexpr auto kCount = [](uint32_t tile, uint16_t) { return tile >= kSmall + '0' && tile <= kSmall + '9'; };
     static constexpr auto kAllWords = [](uint32_t tile, uint16_t) { return tile > kSmall && tile < kSmall + 0x80; };

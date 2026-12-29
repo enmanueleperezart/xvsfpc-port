@@ -1,7 +1,24 @@
-# Cambios respecto a cps2recomp
+# Cambios
+
+Al publicar una versión, su apartado se pone solo en la descripción del release.
+
+## 1.0.1
+
+- **El auto de Sabretooth**, cuando gana: la sombra ya es transparente, como las de los personajes, con los neumáticos enteros, y los
+  brillos del parabrisas quedan lisos, sin puntos sueltos.
+- **La pantalla de la frase**: la viñeta de los ganadores ya tiene su línea oscura abajo, que en el original faltaba. También pasa por
+  debajo de los artes que se salen del marco.
+- **El arte de Wolverine** en esa pantalla: la garra que quedaba suelta fuera de la viñeta está dentro, y las tres guardan distancias
+  parecidas.
+
+## 1.0.0
+
+Primera versión.
+
+## Cambios respecto a cps2recomp
 
 Base: [cps2recomp](https://github.com/tmcleroy/cps2recomp), commit `99c83e0e88da1361a5b1d3e1e72e96bd45f5782d` (22 de
-diciembre de 2026). Modificado del 22 al 25 de diciembre de 2026.
+diciembre de 2026). Modificado del 22 al 29 de diciembre de 2026.
 
 **Menús de consola** — nuevos: `port/console.*`, `runtime/console.h`, `runtime/console_letters.h`,
 `games/xmvsf/src/console.cpp`. Modificados: `port/main.cpp`, `port/port.h`, `port/frontend_sdl.cpp`, `port/controls.h`,
@@ -11,6 +28,21 @@ diciembre de 2026). Modificado del 22 al 25 de diciembre de 2026.
 
 **Transparencias** — nuevos: `video/see_through.h`, `games/xmvsf/src/see_through.cpp`. Modificados: `video/video.*`,
 `video/native_render.*`, `video/records.h`, `port/gpu_picture.cpp`.
+
+**El auto de Sabretooth** (cuando gana) — `video/see_through.h`, `games/xmvsf/src/see_through.cpp`:
+
+- La sombra del auto es transparente, como las de los personajes. Los neumáticos, que son del mismo negro, siguen enteros.
+- Los dos brillos del parabrisas quedan lisos de borde a borde, sin puntos sueltos.
+- Sin los puntitos negros que quedaban a la vista en el borde de lo que cuelga debajo del auto.
+
+**La viñeta de los ganadores** — `games/xmvsf/src/see_through.cpp`, `games/xmvsf/src/console.cpp`, `video/records.h`, `video/video.*`,
+`video/native_render.cpp`, `port/gpu_picture.cpp`:
+
+- En la pantalla de la frase, la viñeta del centro ya tiene su línea oscura abajo, como las demás del cómic. En el original le faltaba.
+- La línea va de esquina a esquina y también debajo de los artes que se salen del marco (Sabretooth, Storm, Magneto), sin pasar al
+  espacio vacío. Queda detrás del globo.
+- La garra de Wolverine que quedaba suelta fuera del marco ahora está dentro, y la del medio, a la misma distancia de las otras dos.
+- Son correcciones fijas: no se apagan.
 
 **VSync** — a la vista en Screen Setup y en el menú técnico (`port/console.cpp`, `port/menu.cpp`).
 
